@@ -3,8 +3,8 @@
 	"name": "Custom Syntax",
 	"version": "1.2.0",
 	"minAppVersion": "1.0.0",
-	"description": "Define custom inline syntax delimiters and style them with your own CSS, with native real-time preview.",
-	"author": "BAIYUMIAN",
-	"authorUrl": "https://github.com/BAIYUMIAN",
+	"description": "Fork of https://github.com/BAIYUMIAN/obsidian-custom-syntax from BAIYUMIAN. Define custom inline syntax delimiters and style them with your own CSS, with native real-time preview.",
+	"author": "Juvinhel",
+	"authorUrl": "https://github.com/Juvinhel",
 	"isDesktopOnly": false
 }

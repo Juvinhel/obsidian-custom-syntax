@@ -1,6 +1,12 @@
 # Custom Syntax
 
-> [中文说明](README.zh-CN.md)
+This project is a fork of [BAIYUMIAN/obsidian-custom-syntax](https://github.com/BAIYUMIAN/obsidian-custom-syntax) by [BAIYUMIAN](https://github.com/BAIYUMIAN).
+
+## Changes from the original
+
+- Match asymmetric delimiters using grapheme-aware mirrored text in both the editor and reading view. 
+- Matched delimiters remain visible in the editor while the syntax rule's styling is applied.
+- Add a confirmation modal that allows rule submissions to bypass built-in and custom delimiter conflict checks.
 
 An [Obsidian](https://obsidian.md) plugin that lets you define **custom inline syntax delimiters** and render them with **your own CSS** — with native, real-time preview, just like built-in Markdown.
 
