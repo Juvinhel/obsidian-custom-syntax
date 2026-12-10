@@ -6,66 +6,66 @@ export type Language = "en" | "zh" | "system";
 type ResolvedLanguage = "en" | "zh";
 
 export interface SyntaxRule {
-	id: string;
-	name: string;
-	delimiter: string;
-	/**
-	 * Declarations only — the text that goes *inside* a rule's curly braces.
-	 * May be left empty, in which case the rule's classes (see `className`)
-	 * alone decide the look, and styling lives in the user's own CSS snippet.
-	 */
-	css: string;
-	/**
-	 * Optional extra class names applied to every match, so styles can be
-	 * shared between rules and overridden from a CSS snippet or theme.
-	 */
-	className: string;
-	enabled: boolean;
-	conflictWithId?: string | null;
+    id: string;
+    name: string;
+    delimiter: string;
+    /**
+     * Declarations only — the text that goes *inside* a rule's curly braces.
+     * May be left empty, in which case the rule's classes (see `className`)
+     * alone decide the look, and styling lives in the user's own CSS snippet.
+     */
+    css: string;
+    /**
+     * Optional extra class names applied to every match, so styles can be
+     * shared between rules and overridden from a CSS snippet or theme.
+     */
+    className: string;
+    enabled: boolean;
+    conflictWithId?: string | null;
 }
 
 export interface CustomSyntaxSettings {
-	language: Language;
-	rules: SyntaxRule[];
-	/** Whether the left-ribbon icon that opens the rule panel is shown. */
-	showRibbon: boolean;
+    language: Language;
+    rules: SyntaxRule[];
+    /** Whether the left-ribbon icon that opens the rule panel is shown. */
+    showRibbon: boolean;
 }
 
 export const DEFAULT_SETTINGS: CustomSyntaxSettings = {
-	language: "system",
-	rules: [
-		{
-			id: "rounded-box",
-			name: "圆角边框",
-			delimiter: "++",
-			css: `border: 1px solid var(--interactive-accent);
+    language: "system",
+    rules: [
+        {
+            id: "rounded-box",
+            name: "圆角边框",
+            delimiter: "++",
+            css: `border: 1px solid var(--interactive-accent);
 border-radius: 6px;
 padding: 1px 5px;`,
-			className: "",
-			enabled: true,
-		},
-	],
-	showRibbon: true,
+            className: "",
+            enabled: true,
+        },
+    ],
+    showRibbon: true,
 };
 
 export function newRuleId(): string {
-	return `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    return `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
 
 export function normalizeRule(r: Partial<SyntaxRule>): SyntaxRule {
-	return {
-		id: typeof r.id === "string" && r.id ? r.id : newRuleId(),
-		name: typeof r.name === "string" ? r.name : "",
-		delimiter: r.delimiter ?? "",
-		css: r.css ?? "",
-		className: sanitizeClassName(r.className ?? ""),
-		enabled: r.enabled ?? true,
-		conflictWithId: r.conflictWithId ?? null,
-	};
+    return {
+        id: typeof r.id === "string" && r.id ? r.id : newRuleId(),
+        name: typeof r.name === "string" ? r.name : "",
+        delimiter: r.delimiter ?? "",
+        css: r.css ?? "",
+        className: sanitizeClassName(r.className ?? ""),
+        enabled: r.enabled ?? true,
+        conflictWithId: r.conflictWithId ?? null,
+    };
 }
 
 export function ruleClassName(id: string): string {
-	return `custom-syntax-${id}`;
+    return `custom-syntax-${id}`;
 }
 
 /**
@@ -73,16 +73,16 @@ export function ruleClassName(id: string): string {
  * malicious value can never break out of the class attribute.
  */
 export function sanitizeClassName(raw: string): string {
-	return (raw ?? "")
-		.split(/\s+/)
-		.map((token) => token.trim())
-		.filter((token) => /^-?[A-Za-z_][A-Za-z0-9_-]*$/.test(token))
-		.join(" ");
+    return (raw ?? "")
+        .split(/\s+/)
+        .map((token) => token.trim())
+        .filter((token) => /^-?[A-Za-z_][A-Za-z0-9_-]*$/.test(token))
+        .join(" ");
 }
 
 /** Stable per-rule class, so a CSS snippet can target one rule exactly. */
 export function ruleContentClass(id: string): string {
-	return `${ruleClassName(id)}-content`;
+    return `${ruleClassName(id)}-content`;
 }
 
 /**
@@ -90,12 +90,12 @@ export function ruleContentClass(id: string): string {
  * rule's own stable class, then any user-supplied extra classes.
  */
 export function contentClasses(rule: SyntaxRule): string {
-	const parts = ["custom-syntax-content", ruleContentClass(rule.id)];
-	const extra = sanitizeClassName(rule.className);
-	if (extra) {
-		parts.push(extra);
-	}
-	return parts.join(" ");
+    const parts = ["custom-syntax-content", ruleContentClass(rule.id)];
+    const extra = sanitizeClassName(rule.className);
+    if (extra) {
+        parts.push(extra);
+    }
+    return parts.join(" ");
 }
 
 /**
@@ -104,364 +104,369 @@ export function contentClasses(rule: SyntaxRule): string {
  * cleared so the snippet (and themes) fully control the look.
  */
 export function exportRulesAsCss(rules: SyntaxRule[]): string {
-	const blocks: string[] = [];
-	for (const rule of rules) {
-		const css = (rule.css ?? "").trim();
-		if (!css) {
-			continue;
-		}
-		const extra = sanitizeClassName(rule.className);
-		const selector = extra
-			? `.${extra.split(" ").join(".")}`
-			: `.${ruleContentClass(rule.id)}`;
-		const label = rule.name || rule.delimiter || rule.id;
-		const declarations = css
-			.split(";")
-			.map((decl) => decl.trim())
-			.filter(Boolean)
-			.map((decl) => `\t${decl};`)
-			.join("\n");
-		blocks.push(
-			`/* ${label} — ${rule.delimiter} */\n${selector} {\n${declarations}\n}`
-		);
-	}
-	if (blocks.length === 0) {
-		return "";
-	}
-	return [
-		"/* Generated by the Custom Syntax plugin. */",
-		"/* Paste into a CSS snippet, then clear the rule's declarations so the snippet takes over. */",
-		"",
-		...blocks,
-	].join("\n");
+    const blocks: string[] = [];
+    for (const rule of rules) {
+        const css = (rule.css ?? "").trim();
+        if (!css) {
+            continue;
+        }
+        const extra = sanitizeClassName(rule.className);
+        const selector = extra
+            ? `.${extra.split(" ").join(".")}`
+            : `.${ruleContentClass(rule.id)}`;
+        const label = rule.name || rule.delimiter || rule.id;
+        const declarations = css
+            .split(";")
+            .map((decl) => decl.trim())
+            .filter(Boolean)
+            .map((decl) => `\t${decl};`)
+            .join("\n");
+        blocks.push(
+            `/* ${label} — ${rule.delimiter} */\n${selector} {\n${declarations}\n}`,
+        );
+    }
+    if (blocks.length === 0) {
+        return "";
+    }
+    return [
+        "/* Generated by the Custom Syntax plugin. */",
+        "/* Paste into a CSS snippet, then clear the rule's declarations so the snippet takes over. */",
+        "",
+        ...blocks,
+    ].join("\n");
 }
 
 export function escapeRegExp(s: string): string {
-	return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 export function delimitersConflict(a: string, b: string): boolean {
-	if (!a || !b) {
-		return false;
-	}
-	return a === b || a.includes(b) || b.includes(a);
+    if (!a || !b) {
+        return false;
+    }
+    return a === b || a.includes(b) || b.includes(a);
 }
 
 interface BuiltinSyntax {
-	delim: string;
-	zh: string;
-	en: string;
+    delim: string;
+    zh: string;
+    en: string;
 }
 
 const BUILTIN: BuiltinSyntax[] = [
-	{ delim: "**", zh: "粗体", en: "Bold" },
-	{ delim: "__", zh: "粗体", en: "Bold" },
-	{ delim: "*", zh: "斜体", en: "Italic" },
-	{ delim: "_", zh: "斜体", en: "Italic" },
-	{ delim: "~~", zh: "删除线", en: "Strikethrough" },
-	{ delim: "==", zh: "高亮", en: "Highlight" },
-	{ delim: "`", zh: "行内代码", en: "Inline code" },
-	{ delim: "```", zh: "代码块", en: "Code block" },
-	{ delim: "%%", zh: "注释", en: "Comment" },
-	{ delim: "$", zh: "数学公式", en: "Math" },
-	{ delim: "#", zh: "标题", en: "Heading" },
-	{ delim: ">", zh: "引用", en: "Blockquote" },
-	{ delim: "|", zh: "表格", en: "Table" },
-	{ delim: "[[", zh: "内部链接", en: "Wikilink" },
-	{ delim: "![[", zh: "嵌入", en: "Embed" },
-	{ delim: "[", zh: "链接", en: "Link" },
-	{ delim: "]", zh: "链接", en: "Link" },
-	{ delim: "(", zh: "链接", en: "Link" },
-	{ delim: ")", zh: "链接", en: "Link" },
-	{ delim: "!", zh: "图片", en: "Image" },
-	{ delim: "^", zh: "上标/脚注", en: "Superscript/Footnote" },
-	{ delim: "~", zh: "下标", en: "Subscript" },
+    { delim: "**", zh: "粗体", en: "Bold" },
+    { delim: "__", zh: "粗体", en: "Bold" },
+    { delim: "*", zh: "斜体", en: "Italic" },
+    { delim: "_", zh: "斜体", en: "Italic" },
+    { delim: "~~", zh: "删除线", en: "Strikethrough" },
+    { delim: "==", zh: "高亮", en: "Highlight" },
+    { delim: "`", zh: "行内代码", en: "Inline code" },
+    { delim: "```", zh: "代码块", en: "Code block" },
+    { delim: "%%", zh: "注释", en: "Comment" },
+    { delim: "$", zh: "数学公式", en: "Math" },
+    { delim: "#", zh: "标题", en: "Heading" },
+    { delim: ">", zh: "引用", en: "Blockquote" },
+    { delim: "|", zh: "表格", en: "Table" },
+    { delim: "[[", zh: "内部链接", en: "Wikilink" },
+    { delim: "![[", zh: "嵌入", en: "Embed" },
+    { delim: "[", zh: "链接", en: "Link" },
+    { delim: "]", zh: "链接", en: "Link" },
+    { delim: "(", zh: "链接", en: "Link" },
+    { delim: ")", zh: "链接", en: "Link" },
+    { delim: "!", zh: "图片", en: "Image" },
+    { delim: "^", zh: "上标/脚注", en: "Superscript/Footnote" },
+    { delim: "~", zh: "下标", en: "Subscript" },
 ];
 
 export function findBuiltinConflict(delim: string): BuiltinSyntax | null {
-	for (const b of BUILTIN) {
-		if (delimitersConflict(delim, b.delim)) {
-			return b;
-		}
-	}
-	return null;
+    for (const b of BUILTIN) {
+        if (delimitersConflict(delim, b.delim)) {
+            return b;
+        }
+    }
+    return null;
 }
 
 export function findCustomConflict(
-	delim: string,
-	rules: SyntaxRule[],
-	excludeId?: string
+    delim: string,
+    rules: SyntaxRule[],
+    excludeId?: string,
 ): SyntaxRule | null {
-	for (const r of rules) {
-		if (excludeId && r.id === excludeId) {
-			continue;
-		}
-		if (delimitersConflict(delim, r.delimiter)) {
-			return r;
-		}
-	}
-	return null;
+    for (const r of rules) {
+        if (excludeId && r.id === excludeId) {
+            continue;
+        }
+        if (delimitersConflict(delim, r.delimiter)) {
+            return r;
+        }
+    }
+    return null;
 }
 
 interface UIStrings {
-	pluginName: string;
-	language: string;
-	addRule: string;
-	followSystem: string;
-	toggle: string;
-	edit: string;
-	delete: string;
-	deleteConfirm: string;
-	createTitle: string;
-	editTitle: string;
-	ruleName: string;
-	ruleNamePlaceholder: string;
-	delimiter: string;
-	delimiterDesc: string;
-	css: string;
-	cssDesc: string;
-	cssPlaceholder: string;
-	cssAria: string;
-	visualEdit: string;
-	visualEditHint: string;
-	className: string;
-	classNameDesc: string;
-	classNamePlaceholder: string;
-	exportName: string;
-	exportDesc: string;
-	exportBtn: string;
-	exportTitle: string;
-	exportEmpty: string;
-	copy: string;
-	copied: string;
-	copyFailed: string;
-	cancel: string;
-	create: string;
-	save: string;
-	delimiterRequired: string;
-	conflictBuiltin: string;
-	conflictCustomCreate: string;
-	conflictCustomSave: string;
-	conflictAnnotation: string;
-	untitled: string;
-	back: string;
-	noRules: string;
-	other: string;
-	exportGroup: string;
-	toolbarIcon: string;
-	toolbarIconDesc: string;
-	invokePanel: string;
-	invokePanelDesc: string;
-	openPanel: string;
-	docs: string;
-	docsTitle: string;
-	docsRepo: string;
-	docsOpen: string;
-	close: string;
-	languageSwitch: string;
-	openSettings: string;
+    pluginName: string;
+    language: string;
+    addRule: string;
+    followSystem: string;
+    toggle: string;
+    edit: string;
+    delete: string;
+    deleteConfirm: string;
+    createTitle: string;
+    editTitle: string;
+    ruleName: string;
+    ruleNamePlaceholder: string;
+    delimiter: string;
+    delimiterDesc: string;
+    css: string;
+    cssDesc: string;
+    cssPlaceholder: string;
+    cssAria: string;
+    visualEdit: string;
+    visualEditHint: string;
+    className: string;
+    classNameDesc: string;
+    classNamePlaceholder: string;
+    exportName: string;
+    exportDesc: string;
+    exportBtn: string;
+    exportTitle: string;
+    exportEmpty: string;
+    copy: string;
+    copied: string;
+    copyFailed: string;
+    cancel: string;
+    create: string;
+    save: string;
+    delimiterRequired: string;
+    conflictBuiltin: string;
+    conflictCustomCreate: string;
+    conflictCustomSave: string;
+    conflictAnnotation: string;
+    untitled: string;
+    back: string;
+    noRules: string;
+    other: string;
+    exportGroup: string;
+    toolbarIcon: string;
+    toolbarIconDesc: string;
+    invokePanel: string;
+    invokePanelDesc: string;
+    openPanel: string;
+    docs: string;
+    docsTitle: string;
+    docsRepo: string;
+    docsOpen: string;
+    close: string;
+    languageSwitch: string;
+    openSettings: string;
 }
 
 const STRINGS: Record<ResolvedLanguage, UIStrings> = {
-	zh: {
-		pluginName: "自定义语法",
-		language: "语言",
-		addRule: "添加规则",
-		followSystem: "跟随系统",
-		toggle: "启用或禁用",
-		edit: "编辑",
-		delete: "删除",
-		deleteConfirm: "确定要删除规则「{name}」吗？",
-		createTitle: "新建规则",
-		editTitle: "编辑规则",
-		ruleName: "规则名",
-		ruleNamePlaceholder: "给规则起个名字",
-		delimiter: "分隔符",
-		delimiterDesc: "包裹文字的标记，例如 ++",
-		css: "样式声明",
-		cssDesc:
-			"只写 CSS 花括号 { } 里的内容，例如 color: red;。留空则完全由下方类名在你自己的 CSS 片段中决定样式。",
-		cssPlaceholder: `border: 1px solid var(--interactive-accent);
+    zh: {
+        pluginName: "自定义语法",
+        language: "语言",
+        addRule: "添加规则",
+        followSystem: "跟随系统",
+        toggle: "启用或禁用",
+        edit: "编辑",
+        delete: "删除",
+        deleteConfirm: "确定要删除规则「{name}」吗？",
+        createTitle: "新建规则",
+        editTitle: "编辑规则",
+        ruleName: "规则名",
+        ruleNamePlaceholder: "给规则起个名字",
+        delimiter: "分隔符",
+        delimiterDesc: "包裹文字的标记，例如 ++",
+        css: "样式声明",
+        cssDesc:
+            "只写 CSS 花括号 { } 里的内容，例如 color: red;。留空则完全由下方类名在你自己的 CSS 片段中决定样式。",
+        cssPlaceholder: `border: 1px solid var(--interactive-accent);
 border-radius: 6px;
 padding: 1px 5px;`,
-		cssAria: "CSS 样式声明",
-		visualEdit: "可视化编辑",
-		visualEditHint: "即将推出：用图形界面调整样式，无需手写 CSS",
-		className: "类名（可选）",
-		classNameDesc:
-			"附加到匹配文字上的 CSS 类名，多个用空格分隔。样式声明留空时，样式完全由你在 CSS 片段中为这个类写的规则决定。",
-		classNamePlaceholder: "my-highlight",
-		exportName: "导出为 CSS 片段",
-		exportDesc:
-			"把规则的样式声明导出成 CSS 片段。粘到你的 CSS 片段文件并启用后，清空规则的样式声明即可改由片段控制，样式也就能被主题复用和覆盖。",
-		exportBtn: "导出",
-		exportTitle: "导出 CSS 片段",
-		exportEmpty: "还没有规则填写样式声明，没有可导出的内容。",
-		copy: "复制到剪贴板",
-		copied: "已复制",
-		copyFailed: "复制失败，请手动选中复制",
-		cancel: "取消",
-		create: "创建",
-		save: "保存",
-		delimiterRequired: "分隔符不能为空",
-		conflictBuiltin: "与 Markdown 内置语法「{name}」冲突",
-		conflictCustomCreate: "与自定义语法「{name}」冲突，再次确认将创建并禁用",
-		conflictCustomSave: "与自定义语法「{name}」冲突，再次确认将保存并禁用",
-		conflictAnnotation: "与「{name}」冲突",
-		untitled: "未命名",
-		back: "返回",
-		noRules: "还没有规则，点击右上角「添加规则」新建一条。",
-		other: "其他",
-		exportGroup: "导出",
-		toolbarIcon: "工具栏图标",
-		toolbarIconDesc: "在左侧功能栏显示一个图标，点击即可打开规则管理器面板。",
-		invokePanel: "唤起面板",
-		invokePanelDesc: "在右侧边栏打开规则管理器。",
-		openPanel: "打开面板",
-		docs: "说明文档",
-		docsTitle: "自定义语法 - 说明",
-		docsRepo: "在 GitHub 上查看",
-		docsOpen: "打开",
-		close: "关闭",
-		languageSwitch: "切换语言",
-		openSettings: "设置",
-	},
-	en: {
-		pluginName: "Custom Syntax",
-		language: "Language",
-		addRule: "Add rule",
-		followSystem: "Follow system",
-		toggle: "Enable or disable",
-		edit: "Edit",
-		delete: "Delete",
-		deleteConfirm: 'Delete rule "{name}"?',
-		createTitle: "New rule",
-		editTitle: "Edit rule",
-		ruleName: "Rule name",
-		ruleNamePlaceholder: "Name this rule",
-		delimiter: "Delimiter",
-		delimiterDesc: "The marker that wraps the text, e.g. ++",
-		css: "Style declarations",
-		cssDesc:
-			"Write only what goes inside the CSS curly braces { }, e.g. color: red;. Leave empty and the class below decides the styling from your own CSS snippet.",
-		cssPlaceholder: `border: 1px solid var(--interactive-accent);
+        cssAria: "CSS 样式声明",
+        visualEdit: "可视化编辑",
+        visualEditHint: "即将推出：用图形界面调整样式，无需手写 CSS",
+        className: "类名（可选）",
+        classNameDesc:
+            "附加到匹配文字上的 CSS 类名，多个用空格分隔。样式声明留空时，样式完全由你在 CSS 片段中为这个类写的规则决定。",
+        classNamePlaceholder: "my-highlight",
+        exportName: "导出为 CSS 片段",
+        exportDesc:
+            "把规则的样式声明导出成 CSS 片段。粘到你的 CSS 片段文件并启用后，清空规则的样式声明即可改由片段控制，样式也就能被主题复用和覆盖。",
+        exportBtn: "导出",
+        exportTitle: "导出 CSS 片段",
+        exportEmpty: "还没有规则填写样式声明，没有可导出的内容。",
+        copy: "复制到剪贴板",
+        copied: "已复制",
+        copyFailed: "复制失败，请手动选中复制",
+        cancel: "取消",
+        create: "创建",
+        save: "保存",
+        delimiterRequired: "分隔符不能为空",
+        conflictBuiltin: "与 Markdown 内置语法「{name}」冲突",
+        conflictCustomCreate:
+            "与自定义语法「{name}」冲突，再次确认将创建并禁用",
+        conflictCustomSave: "与自定义语法「{name}」冲突，再次确认将保存并禁用",
+        conflictAnnotation: "与「{name}」冲突",
+        untitled: "未命名",
+        back: "返回",
+        noRules: "还没有规则，点击右上角「添加规则」新建一条。",
+        other: "其他",
+        exportGroup: "导出",
+        toolbarIcon: "工具栏图标",
+        toolbarIconDesc:
+            "在左侧功能栏显示一个图标，点击即可打开规则管理器面板。",
+        invokePanel: "唤起面板",
+        invokePanelDesc: "在右侧边栏打开规则管理器。",
+        openPanel: "打开面板",
+        docs: "说明文档",
+        docsTitle: "自定义语法 - 说明",
+        docsRepo: "在 GitHub 上查看",
+        docsOpen: "打开",
+        close: "关闭",
+        languageSwitch: "切换语言",
+        openSettings: "设置",
+    },
+    en: {
+        pluginName: "Custom Syntax",
+        language: "Language",
+        addRule: "Add rule",
+        followSystem: "Follow system",
+        toggle: "Enable or disable",
+        edit: "Edit",
+        delete: "Delete",
+        deleteConfirm: 'Delete rule "{name}"?',
+        createTitle: "New rule",
+        editTitle: "Edit rule",
+        ruleName: "Rule name",
+        ruleNamePlaceholder: "Name this rule",
+        delimiter: "Delimiter",
+        delimiterDesc: "The marker that wraps the text, e.g. ++",
+        css: "Style declarations",
+        cssDesc:
+            "Write only what goes inside the CSS curly braces { }, e.g. color: red;. Leave empty and the class below decides the styling from your own CSS snippet.",
+        cssPlaceholder: `border: 1px solid var(--interactive-accent);
 border-radius: 6px;
 padding: 1px 5px;`,
-		cssAria: "CSS style declarations",
-		visualEdit: "Visual editor",
-		visualEditHint:
-			"Coming soon: tweak styles in a GUI instead of writing CSS by hand",
-		className: "Class name (optional)",
-		classNameDesc:
-			"CSS class names added to the matched text, separated by spaces. With the declarations left empty, styling comes entirely from the rule you write for this class in a CSS snippet.",
-		classNamePlaceholder: "my-highlight",
-		exportName: "Export as CSS snippet",
-		exportDesc:
-			"Export rule declarations as a CSS snippet. Paste it into a CSS snippet file and enable it, then clear the rule's declarations so the snippet takes over — that way styles can be reused and overridden by themes.",
-		exportBtn: "Export",
-		exportTitle: "Export CSS snippet",
-		exportEmpty: "No rule has declarations yet, so there is nothing to export.",
-		copy: "Copy to clipboard",
-		copied: "Copied",
-		copyFailed: "Copy failed — select and copy manually",
-		cancel: "Cancel",
-		create: "Create",
-		save: "Save",
-		delimiterRequired: "Delimiter is required",
-		conflictBuiltin: 'Conflicts with built-in Markdown syntax "{name}"',
-		conflictCustomCreate:
-			'Conflicts with custom syntax "{name}" — confirm again to create (disabled)',
-		conflictCustomSave:
-			'Conflicts with custom syntax "{name}" — confirm again to save (disabled)',
-		conflictAnnotation: 'Conflicts with "{name}"',
-		untitled: "Untitled",
-		back: "Back",
-		noRules:
-			'No rules yet — click "Add rule" in the top right to create one.',
-		other: "Other",
-		exportGroup: "Export",
-		toolbarIcon: "Toolbar icon",
-		toolbarIconDesc:
-			"Show an icon in the left ribbon that opens the rule manager panel.",
-		invokePanel: "Open panel",
-		invokePanelDesc: "Open the rule manager in the right sidebar.",
-		openPanel: "Open panel",
-		docs: "Documentation",
-		docsTitle: "Custom Syntax - Guide",
-		docsRepo: "View on GitHub",
-		docsOpen: "Open",
-		close: "Close",
-		languageSwitch: "Switch language",
-		openSettings: "Settings",
-	},
+        cssAria: "CSS style declarations",
+        visualEdit: "Visual editor",
+        visualEditHint:
+            "Coming soon: tweak styles in a GUI instead of writing CSS by hand",
+        className: "Class name (optional)",
+        classNameDesc:
+            "CSS class names added to the matched text, separated by spaces. With the declarations left empty, styling comes entirely from the rule you write for this class in a CSS snippet.",
+        classNamePlaceholder: "my-highlight",
+        exportName: "Export as CSS snippet",
+        exportDesc:
+            "Export rule declarations as a CSS snippet. Paste it into a CSS snippet file and enable it, then clear the rule's declarations so the snippet takes over — that way styles can be reused and overridden by themes.",
+        exportBtn: "Export",
+        exportTitle: "Export CSS snippet",
+        exportEmpty:
+            "No rule has declarations yet, so there is nothing to export.",
+        copy: "Copy to clipboard",
+        copied: "Copied",
+        copyFailed: "Copy failed — select and copy manually",
+        cancel: "Cancel",
+        create: "Create",
+        save: "Save",
+        delimiterRequired: "Delimiter is required",
+        conflictBuiltin: 'Conflicts with built-in Markdown syntax "{name}"',
+        conflictCustomCreate:
+            'Conflicts with custom syntax "{name}" — confirm again to create (disabled)',
+        conflictCustomSave:
+            'Conflicts with custom syntax "{name}" — confirm again to save (disabled)',
+        conflictAnnotation: 'Conflicts with "{name}"',
+        untitled: "Untitled",
+        back: "Back",
+        noRules:
+            'No rules yet — click "Add rule" in the top right to create one.',
+        other: "Other",
+        exportGroup: "Export",
+        toolbarIcon: "Toolbar icon",
+        toolbarIconDesc:
+            "Show an icon in the left ribbon that opens the rule manager panel.",
+        invokePanel: "Open panel",
+        invokePanelDesc: "Open the rule manager in the right sidebar.",
+        openPanel: "Open panel",
+        docs: "Documentation",
+        docsTitle: "Custom Syntax - Guide",
+        docsRepo: "View on GitHub",
+        docsOpen: "Open",
+        close: "Close",
+        languageSwitch: "Switch language",
+        openSettings: "Settings",
+    },
 };
 
 export function resolveLanguage(lang: Language): ResolvedLanguage {
-	if (lang === "system") {
-		const nav =
-			typeof navigator !== "undefined" ? navigator.language || "" : "";
-		return nav.toLowerCase().startsWith("zh") ? "zh" : "en";
-	}
-	return lang;
+    if (lang === "system") {
+        const nav =
+            typeof navigator !== "undefined" ? navigator.language || "" : "";
+        return nav.toLowerCase().startsWith("zh") ? "zh" : "en";
+    }
+    return lang;
 }
 
 function getStrings(lang: ResolvedLanguage): UIStrings {
-	return STRINGS[lang] ?? STRINGS.zh;
+    return STRINGS[lang] ?? STRINGS.zh;
 }
 
 export function stringsFor(lang: Language): UIStrings {
-	return getStrings(resolveLanguage(lang));
+    return getStrings(resolveLanguage(lang));
 }
 
 export class ConfirmModal extends Modal {
-	private message: string;
-	private confirmLabel: string;
-	private cancelLabel: string;
-	private onConfirm: () => void;
+    private message: string;
+    private confirmLabel: string;
+    private cancelLabel: string;
+    private onConfirm: () => void;
 
-	constructor(
-		app: App,
-		message: string,
-		confirmLabel: string,
-		cancelLabel: string,
-		onConfirm: () => void
-	) {
-		super(app);
-		this.message = message;
-		this.confirmLabel = confirmLabel;
-		this.cancelLabel = cancelLabel;
-		this.onConfirm = onConfirm;
-	}
+    constructor(
+        app: App,
+        message: string,
+        confirmLabel: string,
+        cancelLabel: string,
+        onConfirm: () => void,
+    ) {
+        super(app);
+        this.message = message;
+        this.confirmLabel = confirmLabel;
+        this.cancelLabel = cancelLabel;
+        this.onConfirm = onConfirm;
+    }
 
-	onOpen(): void {
-		const { contentEl } = this;
-		contentEl.createEl("p", {
-			cls: "custom-syntax-confirm-message",
-			text: this.message,
-		});
+    onOpen(): void {
+        const { contentEl } = this;
+        contentEl.createEl("p", {
+            cls: "custom-syntax-confirm-message",
+            text: this.message,
+        });
 
-		const btnRow = contentEl.createDiv({ cls: "custom-syntax-modal-actions" });
-		const cancelBtn = btnRow.createEl("button", { text: this.cancelLabel });
-		cancelBtn.addEventListener("click", () => this.close());
+        const btnRow = contentEl.createDiv({
+            cls: "custom-syntax-modal-actions",
+        });
+        const cancelBtn = btnRow.createEl("button", { text: this.cancelLabel });
+        cancelBtn.addEventListener("click", () => this.close());
 
-		const confirmBtn = btnRow.createEl("button", {
-			text: this.confirmLabel,
-			cls: "mod-warning",
-		});
-		confirmBtn.addEventListener("click", () => {
-			this.close();
-			this.onConfirm();
-		});
-	}
+        const confirmBtn = btnRow.createEl("button", {
+            text: this.confirmLabel,
+            cls: "mod-warning",
+        });
+        confirmBtn.addEventListener("click", () => {
+            this.close();
+            this.onConfirm();
+        });
+    }
 }
 
 /** Result of {@link RuleForm.validate}; `ok` is false when there is an error. */
 export interface RuleFormValue {
-	name: string;
-	delimiter: string;
-	css: string;
-	className: string;
-	enabled: boolean;
+    name: string;
+    delimiter: string;
+    css: string;
+    className: string;
+    enabled: boolean;
 }
 
 /**
@@ -470,221 +475,221 @@ export interface RuleFormValue {
  * the caller (so the same form works inline in the panel).
  */
 export class RuleForm {
-	private plugin: CustomSyntaxPlugin;
-	private rule: SyntaxRule | null;
-	private onSubmit: () => void;
+    private plugin: CustomSyntaxPlugin;
+    private rule: SyntaxRule | null;
+    private onSubmit: () => void;
 
-	private nameInput!: HTMLInputElement;
-	private delimInput!: HTMLInputElement;
-	private classInput!: HTMLInputElement;
-	private cssEditor!: CssEditorHandle;
-	private errorEl!: HTMLElement;
-	private pendingCustomConflict: SyntaxRule | null = null;
+    private nameInput!: HTMLInputElement;
+    private delimInput!: HTMLInputElement;
+    private classInput!: HTMLInputElement;
+    private cssEditor!: CssEditorHandle;
+    private errorEl!: HTMLElement;
+    private pendingCustomConflict: SyntaxRule | null = null;
 
-	constructor(
-		container: HTMLElement,
-		plugin: CustomSyntaxPlugin,
-		rule: SyntaxRule | null,
-		onSubmit: () => void
-	) {
-		this.plugin = plugin;
-		this.rule = rule;
-		this.onSubmit = onSubmit;
-		this.build(container);
-	}
+    constructor(
+        container: HTMLElement,
+        plugin: CustomSyntaxPlugin,
+        rule: SyntaxRule | null,
+        onSubmit: () => void,
+    ) {
+        this.plugin = plugin;
+        this.rule = rule;
+        this.onSubmit = onSubmit;
+        this.build(container);
+    }
 
-	private build(container: HTMLElement): void {
-		const t = stringsFor(this.plugin.settings.language);
+    private build(container: HTMLElement): void {
+        const t = stringsFor(this.plugin.settings.language);
 
-		new Setting(container).setName(t.ruleName).addText((text) => {
-			this.nameInput = text.inputEl;
-			text
-				.setValue(this.rule?.name ?? "")
-				.setPlaceholder(t.ruleNamePlaceholder);
-		});
+        new Setting(container).setName(t.ruleName).addText((text) => {
+            this.nameInput = text.inputEl;
+            text.setValue(this.rule?.name ?? "").setPlaceholder(
+                t.ruleNamePlaceholder,
+            );
+        });
 
-		new Setting(container)
-			.setName(t.delimiter)
-			.addText((text) => {
-				this.delimInput = text.inputEl;
-				text.setValue(this.rule?.delimiter ?? "++").setPlaceholder("++");
-				this.delimInput.addEventListener("input", () => {
-					this.pendingCustomConflict = null;
-					this.clearError();
-				});
-			});
+        new Setting(container).setName(t.delimiter).addText((text) => {
+            this.delimInput = text.inputEl;
+            text.setValue(this.rule?.delimiter ?? "++").setPlaceholder("++");
+            this.delimInput.addEventListener("input", () => {
+                this.pendingCustomConflict = null;
+                this.clearError();
+            });
+        });
 
-		new Setting(container)
-			.setName(t.className)
-			.addText((text) => {
-				this.classInput = text.inputEl;
-				text
-					.setValue(this.rule?.className ?? "")
-					.setPlaceholder(t.classNamePlaceholder);
-			});
+        new Setting(container).setName(t.className).addText((text) => {
+            this.classInput = text.inputEl;
+            text.setValue(this.rule?.className ?? "").setPlaceholder(
+                t.classNamePlaceholder,
+            );
+        });
 
-		// The declarations editor gets its own row, full width, under its
-		// label — a side-by-side layout leaves far too little room for it.
-		const cssSetting = new Setting(container).setName(t.css);
-		cssSetting.settingEl.addClass("custom-syntax-stacked");
-		// Inside the panel the (disabled) "Visual editor" button lives in the
-		// fixed footer, so the row only hosts the editor itself.
-		const cssRow = cssSetting.controlEl.createDiv({
-			cls: "custom-syntax-css-row",
-		});
-		const cssHost = cssRow.createDiv({
-			cls: "custom-syntax-css-editor",
-		});
-		this.cssEditor = createCssEditor(
-			cssHost,
-			this.rule?.css ?? DEFAULT_SETTINGS.rules[0].css,
-			{
-				placeholderText: t.cssPlaceholder,
-				ariaLabel: t.cssAria,
-				onSubmit: () => this.onSubmit(),
-			}
-		);
+        // The declarations editor gets its own row, full width, under its
+        // label — a side-by-side layout leaves far too little room for it.
+        const cssSetting = new Setting(container).setName(t.css);
+        cssSetting.settingEl.addClass("custom-syntax-stacked");
+        // Inside the panel the (disabled) "Visual editor" button lives in the
+        // fixed footer, so the row only hosts the editor itself.
+        const cssRow = cssSetting.controlEl.createDiv({
+            cls: "custom-syntax-css-row",
+        });
+        const cssHost = cssRow.createDiv({
+            cls: "custom-syntax-css-editor",
+        });
+        this.cssEditor = createCssEditor(
+            cssHost,
+            this.rule?.css ?? DEFAULT_SETTINGS.rules[0].css,
+            {
+                placeholderText: t.cssPlaceholder,
+                ariaLabel: t.cssAria,
+                onSubmit: () => this.onSubmit(),
+            },
+        );
 
-		this.errorEl = container.createDiv({ cls: "custom-syntax-error" });
-	}
+        this.errorEl = container.createDiv({ cls: "custom-syntax-error" });
+    }
 
-	private clearError(): void {
-		this.errorEl.empty();
-		this.errorEl.removeClass("is-visible");
-	}
+    private clearError(): void {
+        this.errorEl.empty();
+        this.errorEl.removeClass("is-visible");
+    }
 
-	private showError(msg: string): void {
-		this.errorEl.empty();
-		this.errorEl.createSpan({ text: msg });
-		this.errorEl.addClass("is-visible");
-	}
+    private showError(msg: string): void {
+        this.errorEl.empty();
+        this.errorEl.createSpan({ text: msg });
+        this.errorEl.addClass("is-visible");
+    }
 
-	/**
-	 * Validates the current input. On success returns the resolved values; on
-	 * failure shows the error in-place and returns `{ ok: false }`.
-	 */
-	validate(): { ok: true; value: RuleFormValue } | { ok: false } {
-		const t = stringsFor(this.plugin.settings.language);
-		const lang = resolveLanguage(this.plugin.settings.language);
-		const name = this.nameInput.value.trim();
-		const delimiter = this.delimInput.value;
-		const css = this.cssEditor.getValue();
-		const className = sanitizeClassName(this.classInput.value);
+    /**
+     * Validates the current input. On success returns the resolved values; on
+     * failure shows the error in-place and returns `{ ok: false }`.
+     */
+    validate(
+        overrideConflicts: boolean = false,
+    ): { ok: true; value: RuleFormValue } | { ok: false } {
+        const t = stringsFor(this.plugin.settings.language);
+        const lang = resolveLanguage(this.plugin.settings.language);
+        const name = this.nameInput.value.trim();
+        const delimiter = this.delimInput.value;
+        const css = this.cssEditor.getValue();
+        const className = sanitizeClassName(this.classInput.value);
 
-		if (!delimiter) {
-			this.showError(t.delimiterRequired);
-			return { ok: false };
-		}
+        if (!delimiter) {
+            this.showError(t.delimiterRequired);
+            return { ok: false };
+        }
 
-		const builtin = findBuiltinConflict(delimiter);
-		if (builtin) {
-			const nm = lang === "zh" ? builtin.zh : builtin.en;
-			this.showError(t.conflictBuiltin.replace("{name}", nm));
-			this.pendingCustomConflict = null;
-			return { ok: false };
-		}
+        const builtin = findBuiltinConflict(delimiter);
+        if (!overrideConflicts && builtin) {
+            const nm = lang === "zh" ? builtin.zh : builtin.en;
+            this.showError(t.conflictBuiltin.replace("{name}", nm));
+            this.pendingCustomConflict = null;
+            return { ok: false };
+        }
 
-		const custom = findCustomConflict(
-			delimiter,
-			this.plugin.settings.rules,
-			this.rule?.id
-		);
-		if (custom) {
-			const nm = custom.name || t.untitled;
-			if (
-				this.pendingCustomConflict &&
-				this.pendingCustomConflict.id === custom.id
-			) {
-				// Second confirmation: create/save but force-disabled.
-				return {
-					ok: true,
-					value: {
-						name: name || t.untitled,
-						delimiter,
-						css,
-						className,
-						enabled: false,
-					},
-				};
-			}
-			this.pendingCustomConflict = custom;
-			const msg = this.rule ? t.conflictCustomSave : t.conflictCustomCreate;
-			this.showError(msg.replace("{name}", nm));
-			return { ok: false };
-		}
+        const custom = findCustomConflict(
+            delimiter,
+            this.plugin.settings.rules,
+            this.rule?.id,
+        );
+        if (!overrideConflicts && custom) {
+            const nm = custom.name || t.untitled;
+            if (
+                this.pendingCustomConflict &&
+                this.pendingCustomConflict.id === custom.id
+            ) {
+                // Second confirmation: create/save but force-disabled.
+                return {
+                    ok: true,
+                    value: {
+                        name: name || t.untitled,
+                        delimiter,
+                        css,
+                        className,
+                        enabled: false,
+                    },
+                };
+            }
+            this.pendingCustomConflict = custom;
+            const msg = this.rule
+                ? t.conflictCustomSave
+                : t.conflictCustomCreate;
+            this.showError(msg.replace("{name}", nm));
+            return { ok: false };
+        }
 
-		return {
-			ok: true,
-			value: {
-				name: name || t.untitled,
-				delimiter,
-				css,
-				className,
-				enabled: this.rule ? this.rule.enabled : true,
-			},
-		};
-	}
+        return {
+            ok: true,
+            value: {
+                name: name || t.untitled,
+                delimiter,
+                css,
+                className,
+                enabled: this.rule ? this.rule.enabled : true,
+            },
+        };
+    }
 
-	destroy(): void {
-		this.cssEditor?.destroy();
-	}
+    destroy(): void {
+        this.cssEditor?.destroy();
+    }
 }
 
 export class ExportModal extends Modal {
-	private content: string;
-	private emptyMessage: string;
-	private copyLabel: string;
-	private copiedLabel: string;
-	private failedLabel: string;
+    private content: string;
+    private emptyMessage: string;
+    private copyLabel: string;
+    private copiedLabel: string;
+    private failedLabel: string;
 
-	constructor(
-		app: App,
-		content: string,
-		emptyMessage: string,
-		copyLabel: string,
-		copiedLabel: string,
-		failedLabel: string
-	) {
-		super(app);
-		this.content = content;
-		this.emptyMessage = emptyMessage;
-		this.copyLabel = copyLabel;
-		this.copiedLabel = copiedLabel;
-		this.failedLabel = failedLabel;
-	}
+    constructor(
+        app: App,
+        content: string,
+        emptyMessage: string,
+        copyLabel: string,
+        copiedLabel: string,
+        failedLabel: string,
+    ) {
+        super(app);
+        this.content = content;
+        this.emptyMessage = emptyMessage;
+        this.copyLabel = copyLabel;
+        this.copiedLabel = copiedLabel;
+        this.failedLabel = failedLabel;
+    }
 
-	onOpen(): void {
-		const { contentEl } = this;
+    onOpen(): void {
+        const { contentEl } = this;
 
-		if (!this.content) {
-			contentEl.createEl("p", { text: this.emptyMessage });
-			return;
-		}
+        if (!this.content) {
+            contentEl.createEl("p", { text: this.emptyMessage });
+            return;
+        }
 
-		const area = contentEl.createEl("textarea", {
-			cls: "custom-syntax-export-area",
-		});
-		area.rows = 16;
-		area.readOnly = true;
-		area.spellcheck = false;
-		area.value = this.content;
-		area.setAttribute("aria-label", this.copyLabel);
+        const area = contentEl.createEl("textarea", {
+            cls: "custom-syntax-export-area",
+        });
+        area.rows = 16;
+        area.readOnly = true;
+        area.spellcheck = false;
+        area.value = this.content;
+        area.setAttribute("aria-label", this.copyLabel);
 
-		const actions = contentEl.createDiv({
-			cls: "custom-syntax-modal-actions",
-		});
-		const copyBtn = actions.createEl("button", {
-			text: this.copyLabel,
-			cls: "mod-cta",
-		});
-		copyBtn.addEventListener("click", () => {
-			area.select();
-			void navigator.clipboard.writeText(this.content).then(
-				() => copyBtn.setText(this.copiedLabel),
-				() => copyBtn.setText(this.failedLabel)
-			);
-		});
-	}
+        const actions = contentEl.createDiv({
+            cls: "custom-syntax-modal-actions",
+        });
+        const copyBtn = actions.createEl("button", {
+            text: this.copyLabel,
+            cls: "mod-cta",
+        });
+        copyBtn.addEventListener("click", () => {
+            area.select();
+            void navigator.clipboard.writeText(this.content).then(
+                () => copyBtn.setText(this.copiedLabel),
+                () => copyBtn.setText(this.failedLabel),
+            );
+        });
+    }
 }
 
 /**
@@ -692,41 +697,41 @@ export class ExportModal extends Modal {
  * the rules it would clash with.
  */
 export async function toggleRuleEnabled(
-	plugin: CustomSyntaxPlugin,
-	rule: SyntaxRule,
-	enabled: boolean
+    plugin: CustomSyntaxPlugin,
+    rule: SyntaxRule,
+    enabled: boolean,
 ): Promise<void> {
-	rule.enabled = enabled;
-	rule.conflictWithId = null;
+    rule.enabled = enabled;
+    rule.conflictWithId = null;
 
-	if (enabled) {
-		for (const other of plugin.settings.rules) {
-			if (
-				other !== rule &&
-				other.enabled &&
-				delimitersConflict(rule.delimiter, other.delimiter)
-			) {
-				other.enabled = false;
-				other.conflictWithId = rule.id;
-			}
-		}
-	}
+    if (enabled) {
+        for (const other of plugin.settings.rules) {
+            if (
+                other !== rule &&
+                other.enabled &&
+                delimitersConflict(rule.delimiter, other.delimiter)
+            ) {
+                other.enabled = false;
+                other.conflictWithId = rule.id;
+            }
+        }
+    }
 
-	await plugin.saveSettings();
+    await plugin.saveSettings();
 }
 
 /** Remove a rule and clear any dangling conflict pointers that referenced it. */
 export async function deleteRule(
-	plugin: CustomSyntaxPlugin,
-	rule: SyntaxRule
+    plugin: CustomSyntaxPlugin,
+    rule: SyntaxRule,
 ): Promise<void> {
-	plugin.settings.rules = plugin.settings.rules.filter((r) => r !== rule);
-	for (const r of plugin.settings.rules) {
-		if (r.conflictWithId === rule.id) {
-			r.conflictWithId = null;
-		}
-	}
-	await plugin.saveSettings();
+    plugin.settings.rules = plugin.settings.rules.filter((r) => r !== rule);
+    for (const r of plugin.settings.rules) {
+        if (r.conflictWithId === rule.id) {
+            r.conflictWithId = null;
+        }
+    }
+    await plugin.saveSettings();
 }
 
 /**
@@ -734,192 +739,193 @@ export async function deleteRule(
  * `onEdit` opens the rule in the panel's editor view.
  */
 export function renderRuleCard(
-	containerEl: HTMLElement,
-	plugin: CustomSyntaxPlugin,
-	rule: SyntaxRule,
-	onChanged: () => void,
-	onEdit: (rule: SyntaxRule) => void
+    containerEl: HTMLElement,
+    plugin: CustomSyntaxPlugin,
+    rule: SyntaxRule,
+    onChanged: () => void,
+    onEdit: (rule: SyntaxRule) => void,
 ): void {
-	const t = stringsFor(plugin.settings.language);
-	const card = containerEl.createDiv({ cls: "custom-syntax-rule-card" });
+    const t = stringsFor(plugin.settings.language);
+    const card = containerEl.createDiv({ cls: "custom-syntax-rule-card" });
 
-	const row = card.createDiv({ cls: "custom-syntax-rule-row" });
+    const row = card.createDiv({ cls: "custom-syntax-rule-row" });
 
-	const nameEl = row.createDiv({
-		cls: "custom-syntax-rule-name",
-		text: rule.name || t.untitled,
-	});
-	nameEl.title = rule.delimiter;
+    const nameEl = row.createDiv({
+        cls: "custom-syntax-rule-name",
+        text: rule.name || t.untitled,
+    });
+    nameEl.title = rule.delimiter;
 
-	const controls = row.createDiv({ cls: "custom-syntax-rule-controls" });
+    const controls = row.createDiv({ cls: "custom-syntax-rule-controls" });
 
-	const editBtn = controls.createEl("button", { cls: "clickable-icon" });
-	editBtn.setAttribute("aria-label", t.edit);
-	setIcon(editBtn, "pencil");
-	editBtn.addEventListener("click", () => onEdit(rule));
+    const editBtn = controls.createEl("button", { cls: "clickable-icon" });
+    editBtn.setAttribute("aria-label", t.edit);
+    setIcon(editBtn, "pencil");
+    editBtn.addEventListener("click", () => onEdit(rule));
 
-	const delBtn = controls.createEl("button", { cls: "clickable-icon" });
-	delBtn.setAttribute("aria-label", t.delete);
-	setIcon(delBtn, "trash");
-	delBtn.addEventListener("click", () => {
-		const name = rule.name || t.untitled;
-		new ConfirmModal(
-			plugin.app,
-			t.deleteConfirm.replace("{name}", name),
-			t.delete,
-			t.cancel,
-			() => {
-				void deleteRule(plugin, rule).then(onChanged);
-			}
-		).open();
-	});
+    const delBtn = controls.createEl("button", { cls: "clickable-icon" });
+    delBtn.setAttribute("aria-label", t.delete);
+    setIcon(delBtn, "trash");
+    delBtn.addEventListener("click", () => {
+        const name = rule.name || t.untitled;
+        new ConfirmModal(
+            plugin.app,
+            t.deleteConfirm.replace("{name}", name),
+            t.delete,
+            t.cancel,
+            () => {
+                void deleteRule(plugin, rule).then(onChanged);
+            },
+        ).open();
+    });
 
-	// Native Obsidian toggle: the is-enabled class drives the look.
-	const toggle = controls.createDiv({
-		cls: rule.enabled ? "checkbox-container is-enabled" : "checkbox-container",
-	});
-	toggle.setAttribute("role", "switch");
-	toggle.setAttribute("aria-checked", String(rule.enabled));
-	toggle.setAttribute("aria-label", t.toggle);
-	toggle.setAttribute("tabindex", "0");
-	toggle.addEventListener("click", () => {
-		const newVal = !rule.enabled;
-		toggle.toggleClass("is-enabled", newVal);
-		toggle.setAttribute("aria-checked", String(newVal));
-		void toggleRuleEnabled(plugin, rule, newVal).then(onChanged);
-	});
-	toggle.addEventListener("keydown", (ev: KeyboardEvent) => {
-		if (ev.key === " " || ev.key === "Enter") {
-			ev.preventDefault();
-			toggle.click();
-		}
-	});
+    // Native Obsidian toggle: the is-enabled class drives the look.
+    const toggle = controls.createDiv({
+        cls: rule.enabled
+            ? "checkbox-container is-enabled"
+            : "checkbox-container",
+    });
+    toggle.setAttribute("role", "switch");
+    toggle.setAttribute("aria-checked", String(rule.enabled));
+    toggle.setAttribute("aria-label", t.toggle);
+    toggle.setAttribute("tabindex", "0");
+    toggle.addEventListener("click", () => {
+        const newVal = !rule.enabled;
+        toggle.toggleClass("is-enabled", newVal);
+        toggle.setAttribute("aria-checked", String(newVal));
+        void toggleRuleEnabled(plugin, rule, newVal).then(onChanged);
+    });
+    toggle.addEventListener("keydown", (ev: KeyboardEvent) => {
+        if (ev.key === " " || ev.key === "Enter") {
+            ev.preventDefault();
+            toggle.click();
+        }
+    });
 
-	const extraClass = sanitizeClassName(rule.className);
-	if (extraClass) {
-		card.createDiv({
-			cls: "custom-syntax-rule-class",
-			text: `.${extraClass.split(" ").join(" .")}`,
-		});
-	}
+    const extraClass = sanitizeClassName(rule.className);
+    if (extraClass) {
+        card.createDiv({
+            cls: "custom-syntax-rule-class",
+            text: `.${extraClass.split(" ").join(" .")}`,
+        });
+    }
 
-	if (rule.conflictWithId) {
-		const other = plugin.settings.rules.find(
-			(r) => r.id === rule.conflictWithId
-		);
-		if (other) {
-			card.createDiv({
-				cls: "custom-syntax-rule-conflict",
-				text: t.conflictAnnotation.replace(
-					"{name}",
-					other.name || t.untitled
-				),
-			});
-		}
-	}
+    if (rule.conflictWithId) {
+        const other = plugin.settings.rules.find(
+            (r) => r.id === rule.conflictWithId,
+        );
+        if (other) {
+            card.createDiv({
+                cls: "custom-syntax-rule-conflict",
+                text: t.conflictAnnotation.replace(
+                    "{name}",
+                    other.name || t.untitled,
+                ),
+            });
+        }
+    }
 }
 
 export class CustomSyntaxSettingTab extends PluginSettingTab {
-	plugin: CustomSyntaxPlugin;
+    plugin: CustomSyntaxPlugin;
 
-	constructor(app: App, plugin: CustomSyntaxPlugin) {
-		super(app, plugin);
-		this.plugin = plugin;
-	}
+    constructor(app: App, plugin: CustomSyntaxPlugin) {
+        super(app, plugin);
+        this.plugin = plugin;
+    }
 
-	display(): void {
-		const { containerEl } = this;
-		containerEl.empty();
-		const t = stringsFor(this.plugin.settings.language);
+    display(): void {
+        const { containerEl } = this;
+        containerEl.empty();
+        const t = stringsFor(this.plugin.settings.language);
 
-		const nav = containerEl.createDiv({ cls: "custom-syntax-nav" });
-		const title = nav.createDiv({ cls: "custom-syntax-nav-title" });
-		title.createSpan({ text: t.pluginName });
-		title.createSpan({
-			cls: "custom-syntax-nav-version",
-			text: `v${this.plugin.manifest.version}`,
-		});
+        const nav = containerEl.createDiv({ cls: "custom-syntax-nav" });
+        const title = nav.createDiv({ cls: "custom-syntax-nav-title" });
+        title.createSpan({ text: t.pluginName });
+        title.createSpan({
+            cls: "custom-syntax-nav-version",
+            text: `v${this.plugin.manifest.version}`,
+        });
 
-		// Group: Other — each group is a card that nests its setting rows.
-		const groupOther = containerEl.createDiv({
-			cls: "custom-syntax-settings-group",
-		});
-		new Setting(groupOther).setName(t.other).setHeading();
+        // Group: Other — each group is a card that nests its setting rows.
+        const groupOther = containerEl.createDiv({
+            cls: "custom-syntax-settings-group",
+        });
+        new Setting(groupOther).setName(t.other).setHeading();
 
-		new Setting(groupOther)
-			.setName(t.language)
-			.addDropdown((dd) => {
-				dd.addOption("system", t.followSystem);
-				dd.addOption("zh", "简体中文");
-				dd.addOption("en", "English");
-				dd.setValue(this.plugin.settings.language);
-				dd.onChange(async (value) => {
-					this.plugin.settings.language = value as Language;
-					await this.plugin.saveSettings();
-					this.display();
-				});
-			});
+        new Setting(groupOther).setName(t.language).addDropdown((dd) => {
+            dd.addOption("system", t.followSystem);
+            dd.addOption("zh", "简体中文");
+            dd.addOption("en", "English");
+            dd.setValue(this.plugin.settings.language);
+            dd.onChange(async (value) => {
+                this.plugin.settings.language = value as Language;
+                await this.plugin.saveSettings();
+                this.display();
+            });
+        });
 
-		new Setting(groupOther)
-			.setName(t.toolbarIcon)
-			.setDesc(t.toolbarIconDesc)
-			.addToggle((tg) => {
-				tg.setValue(this.plugin.settings.showRibbon);
-				tg.onChange(async (value) => {
-					this.plugin.settings.showRibbon = value;
-					await this.plugin.saveSettings();
-				});
-			});
+        new Setting(groupOther)
+            .setName(t.toolbarIcon)
+            .setDesc(t.toolbarIconDesc)
+            .addToggle((tg) => {
+                tg.setValue(this.plugin.settings.showRibbon);
+                tg.onChange(async (value) => {
+                    this.plugin.settings.showRibbon = value;
+                    await this.plugin.saveSettings();
+                });
+            });
 
-		new Setting(groupOther)
-			.setName(t.invokePanel)
-			.setDesc(t.invokePanelDesc)
-			.addButton((btn) =>
-				btn
-					.setButtonText(t.openPanel)
-					.setCta()
-					.onClick(() => this.plugin.activateRulePanel())
-			);
+        new Setting(groupOther)
+            .setName(t.invokePanel)
+            .setDesc(t.invokePanelDesc)
+            .addButton((btn) =>
+                btn
+                    .setButtonText(t.openPanel)
+                    .setCta()
+                    .onClick(() => this.plugin.activateRulePanel()),
+            );
 
-		// Group: Export
-		const groupExport = containerEl.createDiv({
-			cls: "custom-syntax-settings-group",
-		});
-		new Setting(groupExport).setName(t.exportGroup).setHeading();
+        // Group: Export
+        const groupExport = containerEl.createDiv({
+            cls: "custom-syntax-settings-group",
+        });
+        new Setting(groupExport).setName(t.exportGroup).setHeading();
 
-		new Setting(groupExport)
-			.setName(t.exportName)
-			.setDesc(t.exportDesc)
-			.addButton((btn) =>
-				btn.setButtonText(t.exportBtn).setCta().onClick(() => {
-					new ExportModal(
-						this.app,
-						exportRulesAsCss(this.plugin.settings.rules),
-						t.exportEmpty,
-						t.copy,
-						t.copied,
-						t.copyFailed
-					).open();
-				})
-			);
+        new Setting(groupExport)
+            .setName(t.exportName)
+            .setDesc(t.exportDesc)
+            .addButton((btn) =>
+                btn
+                    .setButtonText(t.exportBtn)
+                    .setCta()
+                    .onClick(() => {
+                        new ExportModal(
+                            this.app,
+                            exportRulesAsCss(this.plugin.settings.rules),
+                            t.exportEmpty,
+                            t.copy,
+                            t.copied,
+                            t.copyFailed,
+                        ).open();
+                    }),
+            );
 
-		new Setting(groupExport)
-			.setName(t.docs)
-			.addButton((btn) =>
-				btn.setButtonText(t.docsOpen).onClick(() => {
-					new DocumentationModal(this.app, this.plugin).open();
-				})
-			);
-	}
+        new Setting(groupExport).setName(t.docs).addButton((btn) =>
+            btn.setButtonText(t.docsOpen).onClick(() => {
+                new DocumentationModal(this.app, this.plugin).open();
+            }),
+        );
+    }
 }
 
 /** Where the project's README lives — opened from the documentation modal. */
 export const REPO_URL = "https://github.com/BAIYUMIAN/obsidian-custom-syntax";
 
 interface DocSection {
-	h: string;
-	p: string[];
-	code?: string;
+    h: string;
+    p: string[];
+    code?: string;
 }
 
 /**
@@ -928,127 +934,127 @@ interface DocSection {
  * README in the browser); a close icon sits on the right.
  */
 export class DocumentationModal extends Modal {
-	private plugin: CustomSyntaxPlugin;
+    private plugin: CustomSyntaxPlugin;
 
-	constructor(app: App, plugin: CustomSyntaxPlugin) {
-		super(app);
-		this.plugin = plugin;
-	}
+    constructor(app: App, plugin: CustomSyntaxPlugin) {
+        super(app);
+        this.plugin = plugin;
+    }
 
-	onOpen(): void {
-		const { contentEl } = this;
-		contentEl.empty();
-		contentEl.addClass("custom-syntax-doc");
-		const t = stringsFor(this.plugin.settings.language);
-		const lang = resolveLanguage(this.plugin.settings.language);
+    onOpen(): void {
+        const { contentEl } = this;
+        contentEl.empty();
+        contentEl.addClass("custom-syntax-doc");
+        const t = stringsFor(this.plugin.settings.language);
+        const lang = resolveLanguage(this.plugin.settings.language);
 
-		const nav = contentEl.createDiv({ cls: "custom-syntax-doc-nav" });
-		const center = nav.createDiv({ cls: "custom-syntax-doc-nav-center" });
-		center.createDiv({
-			cls: "custom-syntax-doc-nav-title",
-			text: t.docsTitle,
-		});
-		const repoBtn = center.createEl("button", {
-			cls: "clickable-icon",
-			attr: { "aria-label": t.docsRepo },
-		});
-		setIcon(repoBtn, "external-link");
-		repoBtn.addEventListener("click", () => {
-			window.open(REPO_URL, "_blank");
-		});
-		const closeBtn = nav.createEl("button", {
-			cls: "clickable-icon",
-			attr: { "aria-label": t.close },
-		});
-		setIcon(closeBtn, "x");
-		closeBtn.addEventListener("click", () => this.close());
+        const nav = contentEl.createDiv({ cls: "custom-syntax-doc-nav" });
+        const center = nav.createDiv({ cls: "custom-syntax-doc-nav-center" });
+        center.createDiv({
+            cls: "custom-syntax-doc-nav-title",
+            text: t.docsTitle,
+        });
+        const repoBtn = center.createEl("button", {
+            cls: "clickable-icon",
+            attr: { "aria-label": t.docsRepo },
+        });
+        setIcon(repoBtn, "external-link");
+        repoBtn.addEventListener("click", () => {
+            window.open(REPO_URL, "_blank");
+        });
+        const closeBtn = nav.createEl("button", {
+            cls: "clickable-icon",
+            attr: { "aria-label": t.close },
+        });
+        setIcon(closeBtn, "x");
+        closeBtn.addEventListener("click", () => this.close());
 
-		const body = contentEl.createDiv({ cls: "custom-syntax-doc-body" });
+        const body = contentEl.createDiv({ cls: "custom-syntax-doc-body" });
 
-		const sections: DocSection[] =
-			lang === "zh"
-				? [
-						{
-							h: "添加规则",
-							p: [
-								"点击右侧边栏规则管理器里的「添加规则」，或直接点设置中的「打开面板」。",
-								"填写规则名与分隔符（例如 ++），然后在「样式声明」里只写 CSS 花括号里的部分：",
-							],
-							code: "border: 1px solid var(--interactive-accent);\nborder-radius: 6px;\npadding: 1px 5px;",
-						},
-						{
-							h: "立即生效",
-							p: ["在笔记里输入 ++文字++ 即可看到效果。"],
-						},
-						{
-							h: "类样式（可选）",
-							p: [
-								"在「类名」里填一个或多个 CSS 类名（空格分隔）。当「样式声明」留空时，样式完全由你自己的 CSS 片段中为这个类名写的规则决定，从而能被主题复用与覆盖。",
-							],
-						},
-						{
-							h: "导出 CSS 片段",
-							p: [
-								"在设置「导出」组中点击「导出 CSS 片段」，把现有规则的样式导出为 .css 文件，放入你的片段文件夹即可长期复用。",
-							],
-						},
-						{
-							h: "阅读模式",
-							p: [
-								"分隔符内为空（例如 ++++）时，会当作普通文本，不做任何渲染——这和原生 == 处理 ==== 的方式一致。",
-							],
-						},
-				  ]
-				: [
-						{
-							h: "Add a rule",
-							p: [
-								'Click "Add rule" in the right-sidebar rule manager, or click "Open panel" in the settings.',
-								"Give the rule a name and a delimiter (e.g. ++), then write only what goes inside the CSS curly braces:",
-							],
-							code: "border: 1px solid var(--interactive-accent);\nborder-radius: 6px;\npadding: 1px 5px;",
-						},
-						{
-							h: "Takes effect immediately",
-							p: ["Type ++text++ in a note to see it styled."],
-						},
-						{
-							h: "Class-based styling (optional)",
-							p: [
-								'Fill in one or more CSS class names (space-separated) under "Class name". When the declarations are left empty, styling comes entirely from the rule you write for that class in your own CSS snippet, so it can be reused and overridden by themes.',
-							],
-						},
-						{
-							h: "Export as CSS snippet",
-							p: [
-								'Under the settings "Export" group, click "Export CSS snippet" to export your rules\' styles as a .css file you can drop into your snippets folder for reuse.',
-							],
-						},
-						{
-							h: "Reading view",
-							p: [
-								"A delimiter with nothing inside (e.g. ++++) is left as plain text and not rendered — just like how native == leaves ==== alone.",
-							],
-						},
-				  ];
+        const sections: DocSection[] =
+            lang === "zh"
+                ? [
+                      {
+                          h: "添加规则",
+                          p: [
+                              "点击右侧边栏规则管理器里的「添加规则」，或直接点设置中的「打开面板」。",
+                              "填写规则名与分隔符（例如 ++），然后在「样式声明」里只写 CSS 花括号里的部分：",
+                          ],
+                          code: "border: 1px solid var(--interactive-accent);\nborder-radius: 6px;\npadding: 1px 5px;",
+                      },
+                      {
+                          h: "立即生效",
+                          p: ["在笔记里输入 ++文字++ 即可看到效果。"],
+                      },
+                      {
+                          h: "类样式（可选）",
+                          p: [
+                              "在「类名」里填一个或多个 CSS 类名（空格分隔）。当「样式声明」留空时，样式完全由你自己的 CSS 片段中为这个类名写的规则决定，从而能被主题复用与覆盖。",
+                          ],
+                      },
+                      {
+                          h: "导出 CSS 片段",
+                          p: [
+                              "在设置「导出」组中点击「导出 CSS 片段」，把现有规则的样式导出为 .css 文件，放入你的片段文件夹即可长期复用。",
+                          ],
+                      },
+                      {
+                          h: "阅读模式",
+                          p: [
+                              "分隔符内为空（例如 ++++）时，会当作普通文本，不做任何渲染——这和原生 == 处理 ==== 的方式一致。",
+                          ],
+                      },
+                  ]
+                : [
+                      {
+                          h: "Add a rule",
+                          p: [
+                              'Click "Add rule" in the right-sidebar rule manager, or click "Open panel" in the settings.',
+                              "Give the rule a name and a delimiter (e.g. ++), then write only what goes inside the CSS curly braces:",
+                          ],
+                          code: "border: 1px solid var(--interactive-accent);\nborder-radius: 6px;\npadding: 1px 5px;",
+                      },
+                      {
+                          h: "Takes effect immediately",
+                          p: ["Type ++text++ in a note to see it styled."],
+                      },
+                      {
+                          h: "Class-based styling (optional)",
+                          p: [
+                              'Fill in one or more CSS class names (space-separated) under "Class name". When the declarations are left empty, styling comes entirely from the rule you write for that class in your own CSS snippet, so it can be reused and overridden by themes.',
+                          ],
+                      },
+                      {
+                          h: "Export as CSS snippet",
+                          p: [
+                              'Under the settings "Export" group, click "Export CSS snippet" to export your rules\' styles as a .css file you can drop into your snippets folder for reuse.',
+                          ],
+                      },
+                      {
+                          h: "Reading view",
+                          p: [
+                              "A delimiter with nothing inside (e.g. ++++) is left as plain text and not rendered — just like how native == leaves ==== alone.",
+                          ],
+                      },
+                  ];
 
-		for (const s of sections) {
-			body.createEl("h3", { cls: "custom-syntax-doc-h", text: s.h });
-			for (const para of s.p) {
-				body.createEl("p", { cls: "custom-syntax-doc-p", text: para });
-			}
-			if (s.code !== undefined) {
-				body.createEl("pre", {
-					cls: "custom-syntax-doc-code",
-					text: s.code,
-				});
-			}
-		}
-	}
+        for (const s of sections) {
+            body.createEl("h3", { cls: "custom-syntax-doc-h", text: s.h });
+            for (const para of s.p) {
+                body.createEl("p", { cls: "custom-syntax-doc-p", text: para });
+            }
+            if (s.code !== undefined) {
+                body.createEl("pre", {
+                    cls: "custom-syntax-doc-code",
+                    text: s.code,
+                });
+            }
+        }
+    }
 
-	onClose(): void {
-		this.contentEl.empty();
-	}
+    onClose(): void {
+        this.contentEl.empty();
+    }
 }
 
 /**
@@ -1057,48 +1063,48 @@ export class DocumentationModal extends Modal {
  * the global setting so every surface updates.
  */
 export class LanguageModal extends Modal {
-	private plugin: CustomSyntaxPlugin;
+    private plugin: CustomSyntaxPlugin;
 
-	constructor(app: App, plugin: CustomSyntaxPlugin) {
-		super(app);
-		this.plugin = plugin;
-	}
+    constructor(app: App, plugin: CustomSyntaxPlugin) {
+        super(app);
+        this.plugin = plugin;
+    }
 
-	onOpen(): void {
-		const { contentEl } = this;
-		contentEl.empty();
-		contentEl.addClass("custom-syntax-lang");
-		const t = stringsFor(this.plugin.settings.language);
+    onOpen(): void {
+        const { contentEl } = this;
+        contentEl.empty();
+        contentEl.addClass("custom-syntax-lang");
+        const t = stringsFor(this.plugin.settings.language);
 
-		const nav = contentEl.createDiv({ cls: "custom-syntax-lang-nav" });
-		nav.createDiv({
-			cls: "custom-syntax-lang-nav-title",
-			text: t.languageSwitch,
-		});
+        const nav = contentEl.createDiv({ cls: "custom-syntax-lang-nav" });
+        nav.createDiv({
+            cls: "custom-syntax-lang-nav-title",
+            text: t.languageSwitch,
+        });
 
-		const body = contentEl.createDiv({ cls: "custom-syntax-lang-body" });
-		const options: { value: Language; label: string }[] = [
-			{ value: "system", label: t.followSystem },
-			{ value: "zh", label: "简体中文" },
-			{ value: "en", label: "English" },
-		];
-		for (const opt of options) {
-			const row = body.createDiv({ cls: "custom-syntax-lang-row" });
-			row.createSpan({ text: opt.label });
-			const radio = row.createSpan({ cls: "custom-syntax-lang-radio" });
-			if (this.plugin.settings.language === opt.value) {
-				radio.addClass("is-selected");
-			}
-			row.addEventListener("click", () => this.select(opt.value));
-		}
-	}
+        const body = contentEl.createDiv({ cls: "custom-syntax-lang-body" });
+        const options: { value: Language; label: string }[] = [
+            { value: "system", label: t.followSystem },
+            { value: "zh", label: "简体中文" },
+            { value: "en", label: "English" },
+        ];
+        for (const opt of options) {
+            const row = body.createDiv({ cls: "custom-syntax-lang-row" });
+            row.createSpan({ text: opt.label });
+            const radio = row.createSpan({ cls: "custom-syntax-lang-radio" });
+            if (this.plugin.settings.language === opt.value) {
+                radio.addClass("is-selected");
+            }
+            row.addEventListener("click", () => this.select(opt.value));
+        }
+    }
 
-	private select(value: Language): void {
-		this.plugin.settings.language = value;
-		void this.plugin.saveSettings().then(() => this.close());
-	}
+    private select(value: Language): void {
+        this.plugin.settings.language = value;
+        void this.plugin.saveSettings().then(() => this.close());
+    }
 
-	onClose(): void {
-		this.contentEl.empty();
-	}
+    onClose(): void {
+        this.contentEl.empty();
+    }
 }
